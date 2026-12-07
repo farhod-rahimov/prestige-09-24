@@ -277,7 +277,7 @@
                 <input type="text" th:value="${#numbers.formatDecimal(supplyBasket.getTotalSumUsd(), 1, 'WHITESPACE', 2, 'POINT')}" readonly>
             </td>
             <td>
-                <input type="text" th:field="*{usdSupplierCurrencyRate}">
+                <input type="number" step="0.01" th:field="*{usdSupplierCurrencyRate}">
             </td>
             <td>
                 <input type="text" th:field="*{basketName}">
