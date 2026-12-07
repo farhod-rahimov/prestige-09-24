@@ -105,7 +105,7 @@ public class SkladSupplyBasketsController extends AbstractSupplyBasketsControlle
         ((SkladSupplyBasket)supplyBasket).setUsdSupplierCurrencyRate(
                 new BigDecimal(settingsDAO.findSettingsByName("skladDefaultUsdSupplierCurrencyRate").getValue()));
 
-        ((SkladSupplyBasket)supplyBasket).setCurrencyName("ВОН");
+//        ((SkladSupplyBasket)supplyBasket).setCurrencyName("ВОН");
 
         supplyBasketsDAO.saveNewBasket(supplyBasket);
         return getNextStep(supplyStep);

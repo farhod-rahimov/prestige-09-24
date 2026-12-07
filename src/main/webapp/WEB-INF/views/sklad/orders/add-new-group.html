@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" th:href="@{/css/common-header.css}">
+    <title th:if="${orderGroup != null && orderGroup.getId() != null}" th:text="'Группа заказа - '+ ${orderGroup.getName()}"></title>
+    <title th:unless="${orderGroup != null && orderGroup.getId() != null}">Новая группа заказа</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 20px;
+            padding-top: 60px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background-color: #fff;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            table-layout: fixed;
+            font-size: 13px;
+        }
+        th, td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #ddd;
+            border-right: 1px solid #ddd;
+        }
+        th {
+            background-color: #4CAF50;
+            color: white;
+            text-align: center;
+            position: sticky;
+            top: 60px;
+            z-index: 2;
+            white-space: normal;
+            word-break: normal;
+            overflow-wrap: normal;
+        }
+        td {
+            text-align: left;
+        }
+        tr:hover {
+            background-color: #f1f1f1;
+        }
+        select, input {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 20px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+       .client-table {
+            width: 65%;
+        }
+        .button-container {
+            position: sticky;
+            bottom: 0;
+            background-color: #fff;
+            padding: 15px;
+            box-shadow: 0 -2px 5px rgba(0,0,0,0.1);
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            z-index: 10;
+        }
+        .btn {
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        .btn-turquoise {
+            background-color: #20c997;
+        }
+        .btn-turquoise:hover {
+            background-color: #17b384;
+        }
+        .btn-green {
+            background-color: #4CAF50;
+        }
+        .btn-green:hover {
+            background-color: #45a049;
+        }
+        .btn-blue {
+            background-color: #2196F3;
+        }
+        .btn-blue:hover {
+            background-color: #1976D2;
+        }
+        .btn-orange {
+            background-color: #ff9800;
+        }
+        .btn-orange:hover {
+            background-color: #fb8c00;
+        }
+        .btn-purple {
+            background-color: #ba68c8;
+        }
+        .btn-purple:hover {
+            background-color: #9c27b0;
+        }
+        .btn-red {
+            background-color: #f66f6f;
+        }
+        .btn-red:hover {
+            background-color: #f44336;
+        }
+        .btn-pink {
+            background-color: #f06292;
+        }
+        .btn-pink:hover {
+            background-color: #ec407a;
+        }
+        .error-message {
+            color: red;
+            margin-bottom: 20px;
+        }
+        .private-info {
+            background-color: #a8ada8;
+        }
+        a {
+            text-decoration: none;
+            color: #000000; /* Цвет текста ссылок */
+            font-weight: normal;
+            transition: color 0.3s ease, text-decoration 0.3s ease;
+        }
+        a:hover {
+            text-decoration: underline; /* Подчеркивание при наведении */
+        }
+        a:focus {
+            outline: none;
+            box-shadow: 0 0 5px rgba(72, 168, 72, 0.6); /* Эффект при фокусе на ссылке */
+        }
+        input[type="checkbox"].styled-checkbox {
+            width: 18px;
+            height: 18px;
+            accent-color: #4CAF50;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div th:replace="fragments/common-header :: common-header"></div>
+
+<div class="header">
+    <h2 th:if="${orderGroup != null && orderGroup.getId() != null}" th:text="'Группа заказа - '+ ${orderGroup.getId()}"></h2>
+    <h2 th:unless="${orderGroup != null && orderGroup.getId() != null}">Новая группа заказа</h2>
+</div>
+
+<form th:method="POST" th:action="@{/sklad/orders}" th:object="${orderGroup}">
+    <!-- Отображение сообщения об ошибке -->
+    <div th:if="${error}" class="error-message" th:text="${error}"></div>
+
+    <table class="client-table">
+        <thead>
+        <tr>
+            <th>Название группы заказа</th>
+            <th>
+                Общая сумма группы заказа,<br>
+                <strong>ВАЛЮТА ПОСТАВЩИКА</strong>
+            </th>
+            <th>
+                Общая сумма группы заказа,<br>
+                <strong>ДОЛЛАР</strong>
+            </th>
+            <th>
+                Курс,<br>
+                <strong> ДОЛЛАР - ВАЛЮТА ПОСТАВЩИКА</strong>
+            </th>
+            <th>Комментарий</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr>
+            <td>
+                <input type="text" th:field="*{name}">
+            </td>
+
+            <td>
+                <input type="number" th:value="${#numbers.formatDecimal(orderGroup.getTotalSumSupplierCurrency(), 1, 'WHITESPACE', 2, 'POINT')}" readonly>
+            </td>
+
+            <td>
+                <input type="number" th:value="${#numbers.formatDecimal(orderGroup.getTotalSumUsd(), 1, 'WHITESPACE', 2, 'POINT')}" readonly>
+            </td>
+
+            <td>
+                <input type="number" step="0.01" min="0.01" th:field="*{usdSupplierCurrencyRate}">
+            </td>
+
+            <td>
+                <input type="text" th:value="*{notes}" th:field="*{notes}">
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <h3>Заказы</h3>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Наименование поставщика</th>
+                <th>
+                    Общая сумма группы заказа,<br>
+                    <strong>ВАЛЮТА ПОСТАВЩИКА</strong>
+                </th>
+                <th>
+                    Общая сумма группы заказа,<br>
+                    <strong>ДОЛЛАР</strong>
+                </th>
+                <th>Комментарий</th>
+            </tr>
+        </thead>
+
+        <tbody>
+        </tbody>
+    </table>
+
+    // добавить кнопки сохранить и тд
+
+</form>
+
+</body>
+</html>
